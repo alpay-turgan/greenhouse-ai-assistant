@@ -1,0 +1,77 @@
+{
+  "run_at": "2026-12-13T21:51:10",
+  "model": "gemini-3.8-flash",
+  "score": "5/5",
+  "results": [
+    {
+      "question": "Hangi seranın ortalama sıcaklığı en yüksek?",
+      "ok": true,
+      "sql": "SELECT g.name\nFROM greenhouses g\nJOIN sensor_readings sr ON g.id = sr.greenhouse_id\nGROUP BY g.id, g.name\nORDER BY AVG(sr.temperature_c) DESC\nLIMIT 1;",
+      "rows": 1,
+      "preview": [
+        {
+          "name": "Sera 4"
+        }
+      ]
+    },
+    {
+      "question": "Sera 3'te son 7 günde nem kaç saat yüzde 85'in üstüne çıktı?",
+      "ok": true,
+      "sql": "SELECT COUNT(*)\nFROM sensor_readings sr\nJOIN greenhouses g ON sr.greenhouse_id = g.id\nWHERE g.name = 'Sera 3'\n  AND sr.measured_at >= now() - INTERVAL '7 days'\n  AND sr.humidity_pct > 85;",
+      "rows": 1,
+      "preview": [
+        {
+          "count": "55.00"
+        }
+      ]
+    },
+    {
+      "question": "Çilek serasında son 7 günde ölçülen en düşük sıcaklık kaç derece?",
+      "ok": true,
+      "sql": "SELECT MIN(sr.temperature_c)\nFROM sensor_readings sr\nJOIN greenhouses g ON sr.greenhouse_id = g.id\nWHERE g.crop = 'çilek' AND sr.measured_at >= now() - INTERVAL '7 days';",
+      "rows": 1,
+      "preview": [
+        {
+          "min": "11.10"
+        }
+      ]
+    },
+    {
+      "question": "Toprak nemi ortalaması en düşük olan sera hangisi?",
+      "ok": true,
+      "sql": "SELECT g.name\nFROM greenhouses g\nJOIN sensor_readings sr ON g.id = sr.greenhouse_id\nGROUP BY g.id, g.name\nORDER BY AVG(sr.soil_moisture_pct) ASC\nLIMIT 1",
+      "rows": 1,
+      "preview": [
+        {
+          "name": "Sera 4"
+        }
+      ]
+    },
+    {
+      "question": "Her seranın son 7 gündeki günlük ortalama sıcaklığını listele.",
+      "ok": true,
+      "sql": "SELECT g.id, g.name, DATE(sr.measured_at) AS gun, AVG(sr.temperature_c) AS ortalama_sicaklik\nFROM greenhouses g\nJOIN sensor_readings sr ON g.id = sr.greenhouse_id\nWHERE sr.measured_at >= now() - INTERVAL '7 days'\nGROUP BY g.id, g.name, DATE(sr.measured_at)\nORDER BY g.id, gun;",
+      "rows": 35,
+      "preview": [
+        {
+          "id": "1.00",
+          "name": "Sera 1",
+          "gun": "2026-12-06",
+          "ortalama_sicaklik": "20.26"
+        },
+        {
+          "id": "1.00",
+          "name": "Sera 1",
+          "gun": "2026-12-07",
+          "ortalama_sicaklik": "24.18"
+        },
+        {
+          "id": "1.00",
+          "name": "Sera 1",
+          "gun": "2026-12-08",
+          "ortalama_sicaklik": "24.13"
+        }
+      ]
+    }
+  ]
+}
