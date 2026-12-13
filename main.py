@@ -36,3 +36,6 @@ def greenhouses():
         ORDER BY g.id
         """
     )
+
+from sor import router as sor_router
+app.include_router(sor_router)
