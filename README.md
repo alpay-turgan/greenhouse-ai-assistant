@@ -36,8 +36,9 @@ The model's output is treated as untrusted input:
 
 1. **Prompt rule:** the model answers `REDDET` (refuse) when a question asks to change data or does not fit the schema.
 2. **Query check:** only a single `SELECT` or `WITH` statement passes. Keywords such as `DELETE`, `DROP` and `UPDATE` are blocked.
-3. **Read-only transaction:** PostgreSQL itself rejects writes, even if the first two layers fail.
-4. **Limits:** 5-second statement timeout and at most 200 rows per answer.
+3. **Read-only transaction:** generated SQL runs in a transaction that rejects writes.
+4. **Least-privilege user:** the API connects as `sera_okuyucu`, a PostgreSQL role that can only `SELECT`. Writes fail with `permission denied` even if the application code is bypassed.
+5. **Limits:** 5-second statement timeout and at most 200 rows per answer.
 
 ## Evaluation
 
@@ -60,13 +61,15 @@ cd greenhouse-ai-assistant
 # 1. Database
 docker run -d --name sera-db -e POSTGRES_PASSWORD=CHANGE_ME -e POSTGRES_DB=sera -p 5432:5432 postgres:16
 docker exec -i sera-db psql -U postgres -d sera < seed.sql   # wait a few seconds after the first command
+docker exec -i sera-db psql -U postgres -d sera < readonly_user.sql
+docker exec -it sera-db psql -U postgres -d sera -c '\password sera_okuyucu'   # letters and digits only
 
 # 2. Python environment
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 3. Settings: put your database password and API key in .env
+# 3. Settings: put the sera_okuyucu password and your API key in .env
 cp .env.example .env
 
 # 4. API
@@ -95,7 +98,7 @@ Python · FastAPI · PostgreSQL · psycopg 3 · Docker · Gemini API
 
 ## Next steps
 
-- [ ] Separate read-only database user
+- [x] Separate read-only database user
 - [ ] Larger evaluation set, including questions that must be refused
 - [ ] Docker Compose setup
 - [ ] Cloud deployment
